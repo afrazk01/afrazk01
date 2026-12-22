@@ -5,9 +5,11 @@
 """Regenerate the README panels: uv run assets/build.py
 
 Text is outlined to paths because GitHub serves SVGs without web fonts.
-Fonts (OFL) are fetched from google/fonts at build time.
+Fonts (OFL, google/fonts) and logos (simple-icons, lobe-icons) are fetched at build time.
 """
+import re
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -172,3 +174,77 @@ for slug, title, desc, stats in CASES:
         svg, x0, x1 = text(x, 278, num, 54, BLUE, wght=800, track=-1)
         b += [svg, box(x0, x1, 278, 54, delay=.3 + i * .2, descent=.04), text(x - 8, 326, cap, 24, INK)[0]]
     save(f"{slug}-narrow.svg", 640, 356, "".join(b), label)
+
+SIMPLE = "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/{}.svg"
+SIMPLE_NEW = "https://cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/{}.svg"
+LOBE = "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/{}.svg"
+STACK = [
+    ("Agents and LLMs", [("OpenAI", LOBE, "openai"), ("LangGraph", LOBE, "langgraph"),
+                         ("LangChain", LOBE, "langchain"), ("Hugging Face", SIMPLE, "huggingface")]),
+    ("Retrieval and data", [("pgvector", SIMPLE, "postgresql"), ("PostgreSQL", SIMPLE, "postgresql"),
+                            ("Neo4j", SIMPLE, "neo4j"), ("Redis", SIMPLE, "redis"), ("MongoDB", SIMPLE, "mongodb")]),
+    ("Vision, OCR and speech", [("OpenCV", SIMPLE, "opencv"), ("YOLOv8", SIMPLE_NEW, "ultralytics"),
+                                ("PaddleOCR", SIMPLE, "paddlepaddle"), ("Deepgram", SIMPLE, "deepgram")]),
+    ("Machine learning", [("PyTorch", SIMPLE, "pytorch"), ("TensorFlow", SIMPLE, "tensorflow"),
+                          ("Keras", SIMPLE, "keras"), ("scikit-learn", SIMPLE, "scikitlearn"),
+                          ("NumPy", SIMPLE, "numpy"), ("Pandas", SIMPLE, "pandas"), ("Jupyter", SIMPLE, "jupyter")]),
+    ("Backend", [("Python", SIMPLE, "python"), ("FastAPI", SIMPLE, "fastapi"),
+                 ("Pydantic", SIMPLE, "pydantic"), ("SQLAlchemy", SIMPLE, "sqlalchemy")]),
+    ("Cloud and LLMOps", [("AWS", LOBE, "aws"), ("Docker", SIMPLE, "docker"), ("Git", SIMPLE, "git"),
+                          ("Linux", SIMPLE, "linux"), ("Langfuse", LOBE, "langfuse"),
+                          ("LangSmith", LOBE, "langsmith"), ("GitHub Actions", SIMPLE, "githubactions")]),
+]
+BUTTONS = [("start", "Start a project", None), ("linkedin", "LinkedIn", (SIMPLE, "linkedin")),
+           ("upwork", "Upwork", (SIMPLE, "upwork")), ("email", "Email", (SIMPLE, "gmail"))]
+
+
+def fetch_icon(ref):
+    svg = urllib.request.urlopen(ref[0].format(ref[1])).read().decode()
+    assert 'viewBox="0 0 24 24"' in svg, ref
+    return "".join(f'<path d="{d}"/>' for d in re.findall(r'<path[^>]*? d="([^"]+)"', svg))
+
+
+refs = sorted({i[1:] for _, items in STACK for i in items} | {b[2] for b in BUTTONS if b[2]})
+with ThreadPoolExecutor(12) as pool:
+    ICONS = dict(zip(refs, pool.map(fetch_icon, refs)))
+
+
+def icon(ref, x, y, size, fill=INK):
+    rule = ' fill-rule="evenodd"' if ref[0] == LOBE else ""
+    return f'<g fill="{fill}"{rule} transform="translate({x} {y:.1f}) scale({size / 24:.4f})">{ICONS[ref]}</g>'
+
+
+def stack(name, w, cols, x0, col_w, size, line, head, pad):
+    """head: extra height for a heading above the items, or 0 to set it in the left column."""
+    body, y = [], pad
+    for i, (cat, items) in enumerate(STACK):
+        if i:
+            body.append(f'<rect x="{pad}" y="{y}" width="{w - 2 * pad}" height="1.5" fill="{INK}" fill-opacity=".14"/>')
+            y += 24
+        body.append(text(pad, y + line * .5 + size * .35, cat, size * 1.05, wght=700)[0])
+        y += head
+        for j, (label, *ref) in enumerate(items):
+            x, cy = x0 + j % cols * col_w, y + (j // cols + .5) * line
+            svg, _, end = text(x + size * 1.75, cy + size * .35, label, size)
+            assert end <= x + col_w - 6, f"{label} overflows its column"
+            body += [icon(tuple(ref), x, cy - size * .62, size * 1.24), svg]
+        y += -(-len(items) // cols) * line + 24
+    h = y - 24 + pad
+    save(name, w, h, f'<rect width="{w}" height="{h}" fill="{PAPER}"/>' + "".join(body),
+         "Stack: " + "; ".join(f"{c}: " + ", ".join(i[0] for i in items) for c, items in STACK))
+
+
+stack("stack.svg", 1200, 4, 352, 203, 22, 50, 0, 52)
+stack("stack-narrow.svg", 640, 2, 36, 290, 27, 56, 56, 36)
+
+for slug, label, ref in BUTTONS:
+    primary = ref is None
+    fg, bg = ("#fff", BLUE) if primary else (INK, PAPER)
+    svg, _, end = text(22 if primary else 54, 35.5, label, 21, fg, wght=600)
+    if primary:
+        mark = f'<path d="M{end + 14:.1f} 28h18m-7-7 7 7-7 7" fill="none" stroke="#fff" stroke-width="2.5"/>'
+        end += 32
+    else:
+        mark = icon(ref, 21, 17, 22, fg)
+    w = round(end + 22)
+    save(f"btn-{slug}.svg", w, 56, f'<rect width="{w}" height="56" fill="{bg}"/>{mark}{svg}', label)

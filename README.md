@@ -1,8 +1,11 @@
 <a href="https://epochc.com/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/hero-narrow.svg" /><img width="100%" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/hero.svg" alt="Afraz Khan, Founder and Lead AI Engineer at EpochC. I build AI systems that run in production: agents, retrieval pipelines, document intelligence, and the APIs behind them. Based in Islamabad, Pakistan. B.S. Computer Science, University of the Punjab." /></picture></a>
 
-**[Start a project](https://epochc.com/#contact)** · [LinkedIn](https://www.linkedin.com/in/afraz-k-a40b82242/) · [Upwork](https://www.upwork.com/freelancers/~01e8b978eff9b50043) · [Email](mailto:afrazkhan1407@gmail.com)
+I work with healthcare and fintech teams, from first prototype to production API.
 
-Through [EpochC](https://epochc.com/), I build agent, RAG, and document-AI systems for healthcare and fintech teams, from first prototype to production API.
+<a href="https://epochc.com/#contact"><img height="44" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/btn-start.svg" alt="Start a project" /></a>
+<a href="https://www.linkedin.com/in/afraz-k-a40b82242/"><img height="44" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/btn-linkedin.svg" alt="LinkedIn" /></a>
+<a href="https://www.upwork.com/freelancers/~01e8b978eff9b50043"><img height="44" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/btn-upwork.svg" alt="Upwork" /></a>
+<a href="mailto:afrazkhan1407@gmail.com"><img height="44" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/btn-email.svg" alt="Email" /></a>
 
 ## Selected work
 
@@ -14,11 +17,4 @@ Through [EpochC](https://epochc.com/), I build agent, RAG, and document-AI syste
 
 ## Stack
 
-| | |
-| :-- | :-- |
-| **Agents and LLMs** | OpenAI, LangGraph, LangChain, Hugging Face |
-| **Retrieval and data** | pgvector, PostgreSQL, Neo4j, Redis, MongoDB |
-| **Vision, OCR and speech** | OpenCV, YOLOv8, PaddleOCR, Deepgram |
-| **Machine learning** | PyTorch, TensorFlow, Keras, scikit-learn, NumPy, Pandas, Jupyter |
-| **Backend** | Python, FastAPI, Pydantic, SQLAlchemy |
-| **Cloud and LLMOps** | AWS, Docker, GitHub Actions, Langfuse, LangSmith, Git, Linux |
+<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/stack-narrow.svg" /><img width="100%" src="https://raw.githubusercontent.com/afrazk01/afrazk01/main/assets/stack.svg" alt="Agents and LLMs: OpenAI, LangGraph, LangChain, Hugging Face. Retrieval and data: pgvector, PostgreSQL, Neo4j, Redis, MongoDB. Vision, OCR and speech: OpenCV, YOLOv8, PaddleOCR, Deepgram. Machine learning: PyTorch, TensorFlow, Keras, scikit-learn, NumPy, Pandas, Jupyter. Backend: Python, FastAPI, Pydantic, SQLAlchemy. Cloud and LLMOps: AWS, Docker, Git, Linux, Langfuse, LangSmith, GitHub Actions." /></picture>
